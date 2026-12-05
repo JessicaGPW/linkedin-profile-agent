@@ -1,0 +1,3 @@
+# Python não é formatado pelo Prettier
+*.py
+.venv/

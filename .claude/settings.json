@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__claude_ai_Metricool_Social_Media_Management",
+      "mcp__claude_ai_HeyGen",
+      "mcp__claude_ai_Grafana_Cloud",
+      "Bash(git push:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(gh repo archive:*)",
+      "Bash(gh repo edit:*)",
+      "Bash(gh secret:*)",
+      "Bash(gh auth:*)",
+      "mcp__claude-in-chrome__javascript_tool",
+      "mcp__claude-in-chrome__file_upload",
+      "mcp__claude-in-chrome__upload_image",
+      "Read(./.env)",
+      "Read(**/.env)",
+      "Read(./.conferencia-local.txt)",
+      "Bash(cat .conferencia-local*)",
+      "Bash(cat .env*)"
+    ]
+  }
+}

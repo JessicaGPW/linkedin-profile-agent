@@ -1,0 +1,46 @@
+# Dados pessoais (REGRAS.md, regra 2): nunca vão para o repositório
+
+# Perfil exportado em PDF (tem e-mail e contatos)
+Profile.pdf
+*.pdf
+exports/
+
+# Export oficial do LinkedIn: fica só no seu computador
+*.zip
+Basic_LinkedInDataExport*/
+Complete_LinkedInDataExport*/
+*.csv
+
+# Suas palavras proibidas para a conferência (a própria lista revela quem você é)
+.conferencia-local.txt
+
+# Memória com os seus textos e decisões: no repositório só vão os modelos
+memoria/sessoes/
+memoria/secoes/
+
+# Relatórios de auditoria podem descrever brechas abertas
+docs/auditorias/
+
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.claude/settings.local.json
+
+# Lixo e cópias (regra 13)
+*.bak
+*.tmp
+*~
+*.old
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
