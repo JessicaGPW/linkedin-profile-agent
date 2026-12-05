@@ -1,0 +1,58 @@
+# Verificadora externa (ADR-0011). Uso: ver docs/verificadora.md
+name: linkedin-profile-agent
+
+services:
+  verificadora:
+    build: ./verificadora
+    image: linkedin-profile-agent-verificadora:local
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-3.8-flash}
+      # Esforço de raciocínio (ADR-0012): minimal, low, medium, high ou nenhum.
+      OPENROUTER_RACIOCINIO: ${OPENROUTER_RACIOCINIO:-low}
+      # Obrigatórios só para outro modelo: sem eles o teto de custo não vale e o programa recusa.
+      PRECO_ENTRADA_USD_MILHAO: ${PRECO_ENTRADA_USD_MILHAO:-}
+      PRECO_SAIDA_USD_MILHAO: ${PRECO_SAIDA_USD_MILHAO:-}
+      DATABASE_URL: postgresql://verificadora:${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}@banco:5432/verificadora
+    # Só as pastas de fontes, só leitura. O contêiner não enxerga .env, o PDF do
+    # perfil, registro-acoes.md nem o resto do computador.
+    volumes:
+      - ./fontes:/projeto/fontes:ro
+      - ./memoria/secoes:/projeto/memoria/secoes:ro
+      # README dos seus repositórios públicos, clonados ao lado deste projeto.
+      # Uma linha por repositório; a fonte vira "repo:<nome>". Exemplo:
+      # - ../meu-rag/README.md:/repos/meu-rag/README.md:ro
+    depends_on:
+      banco:
+        condition: service_healthy
+    networks: [interno, saida]
+
+  banco:
+    # Versão exata + digest: a imagem não muda por baixo sem uma decisão.
+    image: postgres:17.12-alpine3.24@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_USER: verificadora
+      POSTGRES_DB: verificadora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+    # Sem porta publicada: só a Verificadora fala com o banco, pela rede interna.
+    volumes:
+      - dados_verificadora:/var/lib/postgresql/data
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verificadora -d verificadora"]
+      interval: 5s
+      retries: 10
+    networks: [interno]
+
+networks:
+  interno:
+    internal: true # sem internet: o banco não fala com fora
+  saida: {} # só a Verificadora sai, para o OpenRouter
+
+volumes:
+  dados_verificadora:

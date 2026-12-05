@@ -145,6 +145,7 @@ A IA só escreve o que estiver numa fonte (regra 4):
 1. **PDF do seu perfil:** no LinkedIn, Perfil → Mais → Salvar em PDF. Coloque na pasta do projeto. O `.gitignore` já ignora `*.pdf`, porque o PDF tem e-mail e contatos.
 2. **Seus repositórios do GitHub:** a IA lê pelo navegador ou pelo `gh` (se você usar o GitHub CLI).
 3. **Outros documentos** (currículo, rascunhos): liste em `memoria/estado-atual.md`. Se tiverem dado pessoal, mantenha fora do Git.
+4. **Para a Verificadora externa** (opcional, [verificadora.md](verificadora.md)): copie o texto dessas fontes, sem e-mail, telefone ou endereço, para `fontes/<nome>.md`. Ela não lê o PDF.
 
 O export `.zip` do LinkedIn **não** entra na pasta (regra 2).
 

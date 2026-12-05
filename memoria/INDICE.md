@@ -12,4 +12,4 @@
 | `secoes/`           | Versão aprovada e salva de cada seção (ainda nenhuma)              | Ao trabalhar numa seção que precisa ficar coerente com outra | AAAA-MM-DD         |
 | `sessoes/`          | Resumo de cada sessão encerrada (ainda nenhuma)                    | Ao abrir um chat novo                                        | AAAA-MM-DD         |
 
-Documentos fora da memória: `REGRAS.md`, `docs/arquitetura.md`, `docs/adr/`, `docs/comparacao-arquiteturas.md`, `docs/exemplo-secao.md`, `docs/guia-instalacao.md`.
+Documentos fora da memória: `REGRAS.md`, `docs/arquitetura.md`, `docs/adr/`, `docs/comparacao-arquiteturas.md`, `docs/exemplo-secao.md`, `docs/guia-instalacao.md`, `docs/verificadora.md`.

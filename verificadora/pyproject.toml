@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "verificadora"
+version = "0.1.0"
+description = "Verificadora de verdade externa (ADR-0011): confere afirmações contra fontes com outro modelo, via OpenRouter."
+requires-python = ">=3.12"
+dependencies = [
+  "langgraph>=1.2,<2",
+  "langgraph-checkpoint-postgres>=3.2,<4",
+  "psycopg[binary]>=3.3,<4",
+  "httpx>=0.28,<1",
+  "pydantic>=2.10,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "pip-audit>=2.7", "uv>=0.5"]
+
+[project.scripts]
+verificadora = "verificadora.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/verificadora"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# E/F: erros básicos, I: imports, B: bugs comuns, S: segurança (bandit), UP: Python moderno
+select = ["E", "F", "I", "B", "S", "UP", "N", "SIM"]
+# N818: exceções com nomes em português (ex.: FonteRecusada) não terminam em "Error"
+ignore = ["N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+pythonpath = ["src"]

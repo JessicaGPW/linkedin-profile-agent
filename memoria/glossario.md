@@ -23,3 +23,14 @@
 | Prettier              | Programa que formata Markdown, JSON e YAML sempre do mesmo jeito.                                                                                           |
 | Fixar action por SHA  | No CI, apontar para a "impressão digital" exata de uma ferramenta, não para o nome da versão, que pode ser trocado por outra pessoa.                        |
 | Hash                  | A "impressão digital" de um arquivo. Se alguém trocar o conteúdo, a impressão muda e a conferência falha.                                                   |
+| LangGraph             | Biblioteca Python que organiza um programa de IA como um fluxograma: cada caixa é um passo, e as setas dizem para onde ir depois (ADR-0011).                |
+| Nó                    | Uma caixa do fluxograma do LangGraph: um passo com uma tarefa só (ex.: `barreira_dados_pessoais`).                                                          |
+| Checkpointer          | O "caderno de atas" do LangGraph: salva o estado depois de cada nó (aqui, no PostgreSQL), para pausar, continuar e auditar.                                 |
+| Thread                | Uma conferência inteira, identificada por um ID. Com o ID dá para retomar ou ver o histórico dela.                                                          |
+| Interrupt             | Pausa do LangGraph: o fluxo para, fica salvo e espera uma decisão (aqui, o seu ok quando o custo passa do teto).                                            |
+| Contêiner             | Uma "sala fechada" do Docker onde o programa roda, isolado do resto do computador e vendo só o que foi entregue a ele.                                      |
+| Digest                | A "impressão digital" de uma imagem Docker. Se alguém trocar o conteúdo, a impressão muda e a instalação falha.                                             |
+| OpenRouter            | Serviço que dá acesso, por uma única chave, a modelos de IA de várias empresas. Aqui serve para a Verificadora usar um modelo que não é o da IA principal.  |
+| Tokens de raciocínio  | O "rascunho escondido" que alguns modelos escrevem antes de responder. Não aparece na resposta, mas conta no limite de tamanho e no preço (ADR-0012).       |
+| `finish_reason`       | O motivo de o modelo ter parado de escrever: `stop` (terminou) ou `length` (bateu no limite e foi cortado no meio).                                         |
+| Lote                  | Um pedaço da lista enviado por vez: a Verificadora manda no máximo 5 afirmações por chamada.                                                                |

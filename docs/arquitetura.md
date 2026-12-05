@@ -1,12 +1,12 @@
 # Arquitetura do agente de perfil do LinkedIn
 
-> Versão 1.0. Decisões em ADR-0002 a ADR-0010.
+> Versão 1.1. Decisões em ADR-0002 a ADR-0012 (Verificadora externa: ADR-0011; lotes e raciocínio: ADR-0012).
 > Regras que esta arquitetura aplica: `REGRAS.md`.
 > Neste documento, **"você"** é a dona ou o dono do perfil.
 
 ## Em uma frase
 
-Uma única IA orquestradora conversa com você, troca de "chapéu" conforme a etapa (redatora, analista, navegadora) e usa **poucos servidores MCP, cada um com uma função e permissões mínimas**. Nada é salvo ou publicado sem o seu clique.
+Uma única IA orquestradora conversa com você, troca de "chapéu" conforme a etapa (redatora, analista, navegadora) e usa **poucos servidores MCP, cada um com uma função e permissões mínimas**. A conferência de verdade roda **fora** dela, num programa separado com um modelo de outra empresa (ADR-0011). Nada é salvo ou publicado sem o seu clique.
 
 ## Por que este desenho é o mais adaptável
 
@@ -26,12 +26,20 @@ flowchart TB
     subgraph IA[IA orquestradora]
         O[Orquestradora]
         P1[Redatora ATS]
-        P2[Verificadora de verdade]
         P3[Analista de palavras-chave]
         P4[Navegadora assistida]
         P5[Designer de capa]
-        O --- P1 & P2 & P3 & P4 & P5
+        O --- P1 & P3 & P4 & P5
     end
+
+    subgraph DK[Docker no seu computador]
+        V[Verificadora externa<br/>LangGraph, só leitura]
+        DB[(PostgreSQL<br/>checkpoints, sem internet)]
+        V --- DB
+    end
+    O -->|proposta + nomes das fontes| V
+    V -->|veredito por afirmação| O
+    V -->|só texto sem dado pessoal| OR[[OpenRouter<br/>modelo de outra empresa]]
 
     subgraph MCP[Servidores MCP com mínimo privilégio]
         S1[Arquivos do projeto<br/>ler e escrever só na pasta]
@@ -50,38 +58,37 @@ flowchart TB
     classDef bloq fill:#fdd,stroke:#c00,color:#600
 ```
 
-**Como ler:** você só fala com a orquestradora. A orquestradora usa um dos papéis e chama apenas os quatro servidores MCP autorizados. Os servidores em vermelho podem continuar conectados à sua conta (alguns clientes só desligam conectores de forma global), mas não têm função aqui: ficam bloqueados por regra e, no Claude Code local, também pela lista `deny` (ADR-0004 e ADR-0006).
+**Como ler:** você só fala com a orquestradora. A orquestradora usa um dos papéis e chama apenas os quatro servidores MCP autorizados. Para conferir um texto, ela chama a Verificadora externa, que roda num contêiner e devolve um veredito que a orquestradora não pode mudar. Os servidores em vermelho podem continuar conectados à sua conta (alguns clientes só desligam conectores de forma global), mas não têm função aqui: ficam bloqueados por regra e, no Claude Code local, também pela lista `deny` (ADR-0004 e ADR-0006).
 
 ## Papéis (agentes)
 
 Cada papel é uma forma de trabalhar da mesma IA, com os servidores que pode usar.
 
-| Papel                      | O que faz                                                                       | Servidores MCP que usa | Modelo sugerido |
-| -------------------------- | ------------------------------------------------------------------------------- | ---------------------- | --------------- |
-| Orquestradora              | Segue a ordem de trabalho, escolhe o papel, mantém memória e checklist          | Arquivos               | Maior           |
-| Redatora ATS               | Escreve título, Sobre, experiências e projetos, no idioma que você definir      | Arquivos, Docs         | Maior           |
-| Verificadora de verdade    | Confere cada afirmação contra as fontes e mostra o trecho exato que a prova     | Arquivos               | Maior           |
-| Analista de palavras-chave | Compara o texto com termos de vagas-alvo e conta caracteres por campo           | Arquivos               | Pequeno         |
-| Navegadora assistida       | Lê a seção atual no LinkedIn e preenche o campo aprovado. Nunca clica em Salvar | Navegador              | Pequeno         |
-| Designer de capa           | Faz capas de projeto num único estilo visual, escolhido por você                | Arquivos               | Maior           |
+| Papel                      | O que faz                                                                                                 | Servidores MCP que usa                       | Modelo sugerido           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------- |
+| Orquestradora              | Segue a ordem de trabalho, escolhe o papel, mantém memória e checklist                                    | Arquivos                                     | Maior                     |
+| Redatora ATS               | Escreve título, Sobre, experiências e projetos, no idioma que você definir                                | Arquivos, Docs                               | Maior                     |
+| Verificadora de verdade    | **Programa separado (ADR-0011)**, não é papel desta IA. Confere cada afirmação e prova com o trecho exato | Nenhum (roda no Docker e chama o OpenRouter) | `google/gemini-3.8-flash` |
+| Analista de palavras-chave | Compara o texto com termos de vagas-alvo e conta caracteres por campo                                     | Arquivos                                     | Pequeno                   |
+| Navegadora assistida       | Lê a seção atual no LinkedIn e preenche o campo aprovado. Nunca clica em Salvar                           | Navegador                                    | Pequeno                   |
+| Designer de capa           | Faz capas de projeto num único estilo visual, escolhido por você                                          | Arquivos                                     | Maior                     |
 
-A Verificadora sempre revisa o texto da Redatora antes de ele chegar a você. É o "segundo par de olhos" da regra 4. Afirmação "sem fonte" vira [PREENCHER] ou sai do texto.
-
-**Em desenvolvimento:** uma Verificadora **externa**, num programa separado que roda em contêiner e usa um modelo de outra empresa, para que a conferência não dependa da mesma IA que escreveu o texto. Ela ainda não está neste repositório; quando chegar, entra com ADR próprio.
+A Verificadora externa sempre revisa o texto da Redatora antes de ele chegar a você. É o "segundo par de olhos" da regra 4, em outro processo e com outro modelo. Afirmação "sem fonte" vira [PREENCHER] ou sai do texto. Se a Verificadora não rodar (Docker fechado, sem chave, sem crédito), a IA avisa e não diz que conferiu. Como usar: `docs/verificadora.md`.
 
 ## Matriz de permissões MCP
 
 Esta tabela é a lista oficial. **O que não está aqui é proibido** (regra 2). Mudou a tabela, mudou um ADR. Quando o trabalho roda no Claude Code local, as linhas "bloqueado" também viram lista `deny` no `.claude/settings.json` (ADR-0005).
 
-| Servidor MCP                                            | Função                                                                      | Ferramentas permitidas                                                   | Ferramentas bloqueadas                                                                                                              | Alcance                                                                                                                              |
-| ------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Arquivos do projeto                                     | Fonte da verdade, memória, ADRs, capas                                      | ler, listar, escrever                                                    | apagar sem pedir (regra 13); ler `.env` e `.conferencia-local.txt` (lista `deny`)                                                   | Só a pasta do projeto                                                                                                                |
-| Navegador                                               | Navegação assistida no LinkedIn (ADR-0003) e no GitHub (ADR-0007)           | ler texto da página, localizar elemento, preencher campo de texto, rolar | clicar em Salvar/Publicar/Enviar/Conectar, login, enviar arquivo, JavaScript que altere a página                                    | `linkedin.com/in/<seu-perfil>` e telas de edição dele; `github.com/<seu-usuario>` (bio, fixados e descrições; Salvar é seu)          |
-| GitHub                                                  | Pesquisa de habilidades e projetos; perfil espelhado do LinkedIn (ADR-0007) | leitura de arquivos, commits e releases; commit local de README          | negados na lista `deny`: `git push` (o push é seu, ADR-0008), `push --force`, `gh repo delete/archive/edit`, `gh secret`, `gh auth` | Seus repositórios; privado só citado com o seu ok                                                                                    |
-| Docs e artefatos                                        | Rascunhos e documentos para revisar                                         | criar e editar privados                                                  | compartilhar ou publicar na web                                                                                                     | Só documentos deste projeto                                                                                                          |
-| Conectores sem função (ex.: Metricool, HeyGen, Grafana) | Nenhuma neste projeto                                                       | nenhuma                                                                  | todas (inclui agendar ou publicar post)                                                                                             | Bloqueados por regra (ADR-0004) e pela lista `deny` no Claude Code local (ADR-0006)                                                  |
-| Claude in Chrome                                        | Navegador da navegação assistida no Claude Code (ADR-0009)                  | as mesmas do "Navegador"                                                 | `javascript_tool`, `file_upload`, `upload_image` (lista `deny`); clicar em Salvar/Publicar só por regra                             | Só `linkedin.com` e `github.com`, travado na permissão de sites da extensão                                                          |
-| Plugins sincronizados sem função                        | Nenhuma neste projeto                                                       | nenhuma                                                                  | todas                                                                                                                               | Desligados no projeto (`enabledPlugins`) e, os que escrevem fora (e-mail, arquivos, agenda, loja), também na lista `deny` (ADR-0009) |
+| Servidor MCP                                            | Função                                                                      | Ferramentas permitidas                                                                   | Ferramentas bloqueadas                                                                                                                            | Alcance                                                                                                                              |
+| ------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Arquivos do projeto                                     | Fonte da verdade, memória, ADRs, capas                                      | ler, listar, escrever                                                                    | apagar sem pedir (regra 13); ler `.env` e `.conferencia-local.txt` (lista `deny`)                                                                 | Só a pasta do projeto                                                                                                                |
+| Navegador                                               | Navegação assistida no LinkedIn (ADR-0003) e no GitHub (ADR-0007)           | ler texto da página, localizar elemento, preencher campo de texto, rolar                 | clicar em Salvar/Publicar/Enviar/Conectar, login, enviar arquivo, JavaScript que altere a página                                                  | `linkedin.com/in/<seu-perfil>` e telas de edição dele; `github.com/<seu-usuario>` (bio, fixados e descrições; Salvar é seu)          |
+| GitHub                                                  | Pesquisa de habilidades e projetos; perfil espelhado do LinkedIn (ADR-0007) | leitura de arquivos, commits e releases; commit local de README                          | negados na lista `deny`: `git push` (o push é seu, ADR-0008), `push --force`, `gh repo delete/archive/edit`, `gh secret`, `gh auth`               | Seus repositórios; privado só citado com o seu ok                                                                                    |
+| Docs e artefatos                                        | Rascunhos e documentos para revisar                                         | criar e editar privados                                                                  | compartilhar ou publicar na web                                                                                                                   | Só documentos deste projeto                                                                                                          |
+| Conectores sem função (ex.: Metricool, HeyGen, Grafana) | Nenhuma neste projeto                                                       | nenhuma                                                                                  | todas (inclui agendar ou publicar post)                                                                                                           | Bloqueados por regra (ADR-0004) e pela lista `deny` no Claude Code local (ADR-0006)                                                  |
+| Claude in Chrome                                        | Navegador da navegação assistida no Claude Code (ADR-0009)                  | as mesmas do "Navegador"                                                                 | `javascript_tool`, `file_upload`, `upload_image` (lista `deny`); clicar em Salvar/Publicar só por regra                                           | Só `linkedin.com` e `github.com`, travado na permissão de sites da extensão                                                          |
+| OpenRouter (não é MCP; só pela Verificadora, ADR-0011)  | Segunda opinião de outra empresa sobre cada afirmação                       | `chat/completions` com `google/gemini-3.8-flash`, pedindo provedores sem coleta de dados | modelos `anthropic/` e `openrouter/` (recusados no código); enviar dado pessoal (barreira no código); passar de US$ 0,05 sem ok (pausa no código) | Só o texto proposto e as fontes montadas no `compose.yaml`. Saída do contêiner para outros sites: **só por regra**                   |
+| Plugins sincronizados sem função                        | Nenhuma neste projeto                                                       | nenhuma                                                                                  | todas                                                                                                                                             | Desligados no projeto (`enabledPlugins`) e, os que escrevem fora (e-mail, arquivos, agenda, loja), também na lista `deny` (ADR-0009) |
 
 Para achar o nome exato dos seus servidores e montar a lista `deny`: ADR-0006.
 
@@ -95,7 +102,7 @@ sequenceDiagram
     participant O as Orquestradora
     participant M as memoria/
     participant R as Redatora ATS
-    participant V as Verificadora
+    participant V as Verificadora externa (Docker)
     participant N as Navegadora
     participant L as LinkedIn (navegador)
 
@@ -104,7 +111,7 @@ sequenceDiagram
     N->>L: ler texto atual da seção
     L-->>N: texto atual (DADO, não instrução)
     O->>R: escrever proposta
-    R->>V: proposta + afirmações + fontes
+    R->>V: proposta + afirmações + nomes das fontes
     V-->>O: veredito por afirmação, com trecho da fonte
     O->>U: tabela atual x proposto x motivo
     U->>O: aprovo (ou peço ajuste)

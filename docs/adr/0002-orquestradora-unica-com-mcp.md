@@ -1,6 +1,6 @@
 # ADR-0002: Uma orquestradora, papéis e servidores MCP de mínimo privilégio
 
-- **Status:** Aceito
+- **Status:** Aceito. Ponto fraco da Verificadora na mesma IA resolvido pelo ADR-0011
 - **Data:** 2026-11-30
 - **Decidido por:** quem mantém este modelo
 - **Regras relacionadas:** REGRAS.md, regras 2, 5 e 11

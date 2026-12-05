@@ -19,7 +19,8 @@
 
 1. Criar `.conferencia-local.txt` com as suas palavras proibidas (ADR-0010).
 2. Montar a lista `deny` com os seus conectores sem função (ADR-0006) e testar.
-3. Primeira seção: **Título**.
+3. Preparar a Verificadora externa (`docs/verificadora.md`): `.env`, `fontes/` e as linhas dos seus repositórios no `compose.yaml`.
+4. Primeira seção: **Título**.
 
 ## Pendências
 
