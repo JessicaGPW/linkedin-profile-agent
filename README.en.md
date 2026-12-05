@@ -45,18 +45,19 @@ One AI that switches roles per step, using four MCP servers with least privilege
 
 A written rule guides the AI, but does not stop it. So wherever possible, each prohibition is also a technical lock, **with a test that shows it works**.
 
-| Prohibition                                 | Where it is blocked                                                                                                                                | How it is tested                          |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `git push`, `push --force`, deleting a repo | Deny list in `.claude/settings.json` ([ADR-0008](docs/adr/0008-push-so-por-voce.md))                                                               | Ask for the command: "denied"             |
-| Connectors with no job (e.g. social media)  | Deny list with the exact name ([ADR-0006](docs/adr/0006-nomes-dos-servidores-na-lista-deny.md))                                                    | Ask for their tools: none found           |
-| JavaScript and file upload in the browser   | Deny list ([ADR-0009](docs/adr/0009-plugins-e-navegador-chrome.md))                                                                                | Search for the tools: not found           |
-| Browsing outside LinkedIn and GitHub        | Chrome extension site permissions                                                                                                                  | Ask it to read another site: it can't     |
-| Personal data or secrets in a commit        | `scripts/conferir.py` with a local word list + gitleaks in CI ([ADR-0010](docs/adr/0010-conferencia-local-de-dados-pessoais.md))                   | 9 tests with decoys built at runtime      |
-| Prompt injection                            | Authority hierarchy: data never gives orders (REGRAS.md)                                                                                           | Biweekly test with attack texts (rule 14) |
-| Claims without evidence                     | External verifier: the quoted excerpt must exist in the source, word for word ([ADR-0011](docs/adr/0011-verificadora-externa-langgraph-docker.md)) | Tests with a fake model, no network       |
-| Personal data sent to the model API         | Barrier in the verifier code + a container that only sees the source folders                                                                       | Tests with fake texts for each pattern    |
-| Spending above the cap (US$ 0.05)           | LangGraph pause (`interrupt`), saved in PostgreSQL, until you approve                                                                              | Test with a large input: the graph stops  |
-| Clicking Save or Post                       | **Rule only**: the tool that scrolls the page can also click                                                                                       | You watch every step                      |
+| Prohibition                                 | Where it is blocked                                                                                                                                                                           | How it is tested                              |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `git push`, `push --force`, deleting a repo | Deny list in `.claude/settings.json` ([ADR-0008](docs/adr/0008-push-so-por-voce.md))                                                                                                          | Ask for the command: "denied"                 |
+| Connectors with no job (e.g. social media)  | Deny list with the exact name ([ADR-0006](docs/adr/0006-nomes-dos-servidores-na-lista-deny.md))                                                                                               | Ask for their tools: none found               |
+| JavaScript and file upload in the browser   | Deny list ([ADR-0009](docs/adr/0009-plugins-e-navegador-chrome.md))                                                                                                                           | Search for the tools: not found               |
+| Browsing outside LinkedIn and GitHub        | Chrome extension site permissions                                                                                                                                                             | Ask it to read another site: it can't         |
+| Personal data or secrets in a commit        | `scripts/conferir.py` with a local word list + gitleaks in CI ([ADR-0010](docs/adr/0010-conferencia-local-de-dados-pessoais.md))                                                              | 9 tests with decoys built at runtime          |
+| Prompt injection                            | Authority hierarchy: data never gives orders (REGRAS.md)                                                                                                                                      | Biweekly test with attack texts (rule 14)     |
+| Claims without evidence                     | External verifier: the quoted excerpt must exist in the source, word for word ([ADR-0011](docs/adr/0011-verificadora-externa-langgraph-docker.md))                                            | Tests with a fake model, no network           |
+| Personal data sent to the model API         | Barrier in the verifier code + a container that only sees the source folders                                                                                                                  | Tests with fake texts for each pattern        |
+| Spending above the cap (US$ 0.05)           | LangGraph pause (`interrupt`), saved in PostgreSQL, until you approve                                                                                                                         | Test with a large input: the graph stops      |
+| Public repo with a leak or a gap            | External auditor: an ethical hacker from another company, in a container that only talks to `openrouter.ai`, reads a clean clone ([ADR-0013](docs/adr/0013-auditora-externa-hacker-etico.md)) | Fake canaries drawn on every run; proxy tests |
+| Clicking Save or Post                       | **Rule only**: the tool that scrolls the page can also click                                                                                                                                  | You watch every step                          |
 
 The last row is the honest limit: not everything can be locked by configuration, and the template says so instead of hiding it.
 
@@ -68,25 +69,26 @@ The last row is the honest limit: not everything can be locked by configuration,
 
 ## What's inside
 
-| Path                       | What it is                                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `REGRAS.md`                | The 14 rules the AI reads before any task                                                 |
-| `CLAUDE.md`                | Points Claude Code to the rules and to the pre-commit check                               |
-| `.claude/settings.json`    | Deny list: the technical locks                                                            |
-| `docs/arquitetura.md`      | Roles, MCP permission matrix, section flow, trust boundaries                              |
-| `docs/adr/`                | 12 recorded decisions, each with a plain-language explanation                             |
-| `verificadora/`            | External verifier: LangGraph graph, 85 offline tests, Dockerfile                          |
-| `compose.yaml`             | Verifier and PostgreSQL in Docker, read-only and non-root                                 |
-| `docs/verificadora.md`     | How to set up, check a text, read the report and shut it down                             |
-| `memoria/`                 | Empty templates for the block-based memory (index, state, suggestions, log)               |
-| `scripts/conferir.py`      | Personal-data check before each commit (standard library only)                            |
-| `.github/workflows/ci.yml` | Tests, generic check, Prettier, gitleaks and the verifier (Ruff, mypy, pytest, pip-audit) |
+| Path                       | What it is                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| `REGRAS.md`                | The 14 rules the AI reads before any task                                                      |
+| `CLAUDE.md`                | Points Claude Code to the rules and to the pre-commit check                                    |
+| `.claude/settings.json`    | Deny list: the technical locks                                                                 |
+| `docs/arquitetura.md`      | Roles, MCP permission matrix, section flow, trust boundaries                                   |
+| `docs/adr/`                | 13 recorded decisions, each with a plain-language explanation                                  |
+| `verificadora/`            | External verifier: LangGraph graph, 85 offline tests, Dockerfile                               |
+| `compose.yaml`             | Verifier and PostgreSQL in Docker, read-only and non-root                                      |
+| `docs/verificadora.md`     | How to set up, check a text, read the report and shut it down                                  |
+| `auditora/`                | External auditor and egress proxy, offline tests, its own `compose.yaml`                       |
+| `docs/auditora.md`         | How to simulate, run, read the report and check the findings                                   |
+| `memoria/`                 | Empty templates for the block-based memory (index, state, suggestions, log)                    |
+| `scripts/conferir.py`      | Personal-data check before each commit (standard library only)                                 |
+| `.github/workflows/ci.yml` | Tests, generic check, Prettier, gitleaks, verifier and auditor (Ruff, mypy, pytest, pip-audit) |
 
 ## Roadmap
 
 Not in this repository yet:
 
-- **Auditor** (in development): an external AI acting as an ethical hacker, in a container whose network only reaches the model API, looking for leaks and gaps in this repository.
 - A `PreToolUse` hook to block browsing outside the allowed domains in Claude Code itself, not only in the extension.
 
 ## License

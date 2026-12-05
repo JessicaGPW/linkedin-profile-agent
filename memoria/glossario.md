@@ -34,3 +34,7 @@
 | Tokens de raciocínio  | O "rascunho escondido" que alguns modelos escrevem antes de responder. Não aparece na resposta, mas conta no limite de tamanho e no preço (ADR-0012).       |
 | `finish_reason`       | O motivo de o modelo ter parado de escrever: `stop` (terminou) ou `length` (bateu no limite e foi cortado no meio).                                         |
 | Lote                  | Um pedaço da lista enviado por vez: a Verificadora manda no máximo 5 afirmações por chamada.                                                                |
+| Hacker ética          | Quem tenta invadir um sistema com autorização, para achar as falhas antes de alguém mal-intencionado. Aqui é a Auditora externa.                            |
+| Isca (canário)        | Um dado falso escondido de propósito. Se quem procura não acha nem a isca, a busca não valeu.                                                               |
+| Proxy                 | Um "porteiro" no meio do caminho da rede. O da Auditora só deixa passar ligações para `openrouter.ai`.                                                      |
+| Clone limpo           | Uma cópia do repositório feita com `git clone`: traz só o que está no Git, sem os arquivos locais ignorados.                                                |

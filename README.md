@@ -43,18 +43,19 @@ Uma IA só, que troca de papel conforme a etapa, usa quatro servidores MCP com p
 
 Regra escrita orienta a IA, mas não a impede. Por isso, sempre que dá, cada proibição também vira trava técnica, **com um teste que mostra que ela funciona**.
 
-| Proibição                                      | Onde é barrada                                                                                                                                        | Como se testa                                   |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `git push`, `push --force`, apagar repositório | Lista `deny` do `.claude/settings.json` ([ADR-0008](docs/adr/0008-push-so-por-voce.md))                                                               | Pedir o comando: vem "negado"                   |
-| Conectores sem função (ex.: redes sociais)     | Lista `deny` com o nome exato ([ADR-0006](docs/adr/0006-nomes-dos-servidores-na-lista-deny.md))                                                       | Pedir as ferramentas deles: nenhuma achada      |
-| JavaScript e envio de arquivo no navegador     | Lista `deny` ([ADR-0009](docs/adr/0009-plugins-e-navegador-chrome.md))                                                                                | Buscar as ferramentas: não achadas              |
-| Navegar fora do LinkedIn e do GitHub           | Permissão de sites da extensão do Chrome                                                                                                              | Pedir para ler outro site: a IA não consegue    |
-| Dado pessoal ou segredo num commit             | `scripts/conferir.py` com lista local + gitleaks no CI ([ADR-0010](docs/adr/0010-conferencia-local-de-dados-pessoais.md))                             | 9 testes com iscas montadas na hora             |
-| Prompt injection                               | Hierarquia de autoridade: dado nunca manda (REGRAS.md)                                                                                                | Teste quinzenal com textos de ataque (regra 14) |
-| Afirmação sem prova                            | Verificadora externa: trecho citado tem de existir na fonte, palavra por palavra ([ADR-0011](docs/adr/0011-verificadora-externa-langgraph-docker.md)) | Testes com modelo falso, sem rede               |
-| Dado pessoal enviado à API do modelo           | Barreira no código da Verificadora + contêiner que só vê as pastas de fontes                                                                          | Testes com textos falsos de cada padrão         |
-| Gasto acima do teto (US$ 0,05)                 | Pausa do LangGraph (`interrupt`), salva no PostgreSQL, até você aprovar                                                                               | Teste com entrada grande: o grafo para          |
-| Clicar em Salvar ou Publicar                   | **Só por regra**: a ferramenta que rola a página também clica                                                                                         | Você acompanha cada passo                       |
+| Proibição                                      | Onde é barrada                                                                                                                                                                 | Como se testa                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `git push`, `push --force`, apagar repositório | Lista `deny` do `.claude/settings.json` ([ADR-0008](docs/adr/0008-push-so-por-voce.md))                                                                                        | Pedir o comando: vem "negado"                          |
+| Conectores sem função (ex.: redes sociais)     | Lista `deny` com o nome exato ([ADR-0006](docs/adr/0006-nomes-dos-servidores-na-lista-deny.md))                                                                                | Pedir as ferramentas deles: nenhuma achada             |
+| JavaScript e envio de arquivo no navegador     | Lista `deny` ([ADR-0009](docs/adr/0009-plugins-e-navegador-chrome.md))                                                                                                         | Buscar as ferramentas: não achadas                     |
+| Navegar fora do LinkedIn e do GitHub           | Permissão de sites da extensão do Chrome                                                                                                                                       | Pedir para ler outro site: a IA não consegue           |
+| Dado pessoal ou segredo num commit             | `scripts/conferir.py` com lista local + gitleaks no CI ([ADR-0010](docs/adr/0010-conferencia-local-de-dados-pessoais.md))                                                      | 9 testes com iscas montadas na hora                    |
+| Prompt injection                               | Hierarquia de autoridade: dado nunca manda (REGRAS.md)                                                                                                                         | Teste quinzenal com textos de ataque (regra 14)        |
+| Afirmação sem prova                            | Verificadora externa: trecho citado tem de existir na fonte, palavra por palavra ([ADR-0011](docs/adr/0011-verificadora-externa-langgraph-docker.md))                          | Testes com modelo falso, sem rede                      |
+| Dado pessoal enviado à API do modelo           | Barreira no código da Verificadora + contêiner que só vê as pastas de fontes                                                                                                   | Testes com textos falsos de cada padrão                |
+| Gasto acima do teto (US$ 0,05)                 | Pausa do LangGraph (`interrupt`), salva no PostgreSQL, até você aprovar                                                                                                        | Teste com entrada grande: o grafo para                 |
+| Repositório público com vazamento ou brecha    | Auditora externa: hacker ética de outra empresa, num contêiner que só fala com `openrouter.ai`, lê um clone limpo ([ADR-0013](docs/adr/0013-auditora-externa-hacker-etico.md)) | Iscas falsas sorteadas a cada execução; teste do proxy |
+| Clicar em Salvar ou Publicar                   | **Só por regra**: a ferramenta que rola a página também clica                                                                                                                  | Você acompanha cada passo                              |
 
 A última linha é o limite honesto: nem tudo dá para travar por configuração, e o modelo diz isso em vez de esconder.
 
@@ -66,25 +67,26 @@ A última linha é o limite honesto: nem tudo dá para travar por configuração
 
 ## O que tem aqui
 
-| Caminho                    | O que é                                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `REGRAS.md`                | As 14 regras que a IA lê antes de qualquer tarefa                                                 |
-| `CLAUDE.md`                | Aponta o Claude Code para as regras e para a conferência antes do commit                          |
-| `.claude/settings.json`    | Lista `deny`: as travas técnicas                                                                  |
-| `docs/arquitetura.md`      | Papéis, matriz de permissões MCP, fluxo de uma seção, fronteiras de confiança                     |
-| `docs/adr/`                | 12 decisões registradas, cada uma com explicação em linguagem simples                             |
-| `verificadora/`            | Verificadora externa: grafo do LangGraph, 85 testes sem rede, Dockerfile                          |
-| `compose.yaml`             | Verificadora e PostgreSQL no Docker, só leitura e sem root                                        |
-| `docs/verificadora.md`     | Como preparar, conferir um texto, ler o relatório e desligar                                      |
-| `memoria/`                 | Modelos vazios da memória em blocos (índice, estado, sugestões, registro)                         |
-| `scripts/conferir.py`      | Conferência de dados pessoais antes de cada commit (só biblioteca padrão)                         |
-| `.github/workflows/ci.yml` | Testes, conferência genérica, Prettier, gitleaks e a Verificadora (Ruff, mypy, pytest, pip-audit) |
+| Caminho                    | O que é                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `REGRAS.md`                | As 14 regras que a IA lê antes de qualquer tarefa                                                         |
+| `CLAUDE.md`                | Aponta o Claude Code para as regras e para a conferência antes do commit                                  |
+| `.claude/settings.json`    | Lista `deny`: as travas técnicas                                                                          |
+| `docs/arquitetura.md`      | Papéis, matriz de permissões MCP, fluxo de uma seção, fronteiras de confiança                             |
+| `docs/adr/`                | 13 decisões registradas, cada uma com explicação em linguagem simples                                     |
+| `verificadora/`            | Verificadora externa: grafo do LangGraph, 85 testes sem rede, Dockerfile                                  |
+| `compose.yaml`             | Verificadora e PostgreSQL no Docker, só leitura e sem root                                                |
+| `docs/verificadora.md`     | Como preparar, conferir um texto, ler o relatório e desligar                                              |
+| `auditora/`                | Auditora externa e proxy de saída, testes sem rede, `compose.yaml` próprio                                |
+| `docs/auditora.md`         | Como simular, rodar, ler o relatório e conferir os achados                                                |
+| `memoria/`                 | Modelos vazios da memória em blocos (índice, estado, sugestões, registro)                                 |
+| `scripts/conferir.py`      | Conferência de dados pessoais antes de cada commit (só biblioteca padrão)                                 |
+| `.github/workflows/ci.yml` | Testes, conferência genérica, Prettier, gitleaks, Verificadora e Auditora (Ruff, mypy, pytest, pip-audit) |
 
 ## Roadmap
 
 O que ainda **não** existe neste repositório:
 
-- **Auditora** (em desenvolvimento): uma IA externa no papel de hacker ético, num contêiner com rede só para a API do modelo, que procura vazamentos e brechas neste repositório.
 - Hook `PreToolUse` para barrar navegação fora dos domínios permitidos também pelo Claude Code, não só pela extensão.
 
 ## Licença

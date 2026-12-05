@@ -1,0 +1,46 @@
+# Auditora externa (ADR-0013). Uso: ver docs/auditora.md
+# Arquivo separado do compose da Verificadora: as variáveis obrigatórias daqui
+# não atrapalham quem só usa a Verificadora.
+name: linkedin-profile-agent-auditora
+
+x-endurecido: &endurecido
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  auditora:
+    <<: *endurecido
+    build: .
+    image: linkedin-profile-agent-auditora:local
+    tmpfs: [/tmp]
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-3.8-flash}
+      OPENROUTER_RACIOCINIO: ${OPENROUTER_RACIOCINIO:-low}
+      # Obrigatórios só para outro modelo: sem eles o teto de custo não vale e o programa recusa.
+      PRECO_ENTRADA_USD_MILHAO: ${PRECO_ENTRADA_USD_MILHAO:-}
+      PRECO_SAIDA_USD_MILHAO: ${PRECO_SAIDA_USD_MILHAO:-}
+      # O único caminho para fora é o proxy, que só abre túnel para openrouter.ai:443.
+      AUDITORA_PROXY: http://proxy-auditora:8080
+    volumes:
+      # Clone LIMPO do repositório público (git clone), nunca a pasta de trabalho.
+      - ${AUDITORA_ALVO:?Defina AUDITORA_ALVO com o caminho do clone limpo}:/alvo:ro
+      # Única pasta gravável: onde o relatório é salvo (fora do repositório público).
+      - ${AUDITORA_RELATORIOS:?Defina AUDITORA_RELATORIOS com a pasta dos relatórios}:/relatorio
+    depends_on: [proxy-auditora]
+    networks: [auditora_interna]
+
+  proxy-auditora:
+    <<: *endurecido
+    image: linkedin-profile-agent-auditora:local
+    entrypoint: ["python", "-m", "auditora.proxy"]
+    command: []
+    # Sem porta publicada: só a Auditora fala com o proxy, pela rede interna.
+    networks: [auditora_interna, auditora_saida]
+
+networks:
+  auditora_interna:
+    internal: true # sem internet: a Auditora só enxerga o proxy
+  auditora_saida: {} # só o proxy sai

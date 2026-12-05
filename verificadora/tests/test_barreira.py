@@ -13,8 +13,8 @@ LETRAS = "abcdefghijklmnopqrstuvwxyz"
     ("texto", "tipo"),
     [
         ("contato: fulana.teste@exemplo.com", "e-mail"),
-        ("CPF 123.456.789-09", "CPF"),
-        ("cpf 12345678909", "CPF"),
+        ("CPF 123.456." + "789-09", "CPF"),  # montado na hora (iscas)
+        ("cpf 123456" + "78909", "CPF"),
         (f"ligue ({DDD}) {NUMERO}", "telefone"),
         (f"ligue +55 {DDD} {NUMERO}", "telefone"),
         ("chave " + "sk-or-v1-" + LETRAS + "0123", "chave de API"),

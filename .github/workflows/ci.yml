@@ -73,3 +73,29 @@ jobs:
         run: python -m pytest
       - name: Vulnerabilidades conhecidas (pip-audit)
         run: pip-audit -r requirements.txt --require-hashes --disable-pip
+
+  auditora:
+    # Auditora externa (ADR-0013): sem rede para o modelo, sem chave; o modelo é falso nos testes
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: auditora
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Dependências com hash travado
+        run: |
+          python -m pip install --require-hashes -r requirements.txt
+          python -m pip install pytest==9.2.0 ruff==0.17.6 mypy==2.4.1 pip-audit==2.10.1
+      - name: Ruff
+        run: ruff check src tests && ruff format --check src tests
+      - name: mypy (strict)
+        run: mypy src
+      - name: Testes (sem rede, modelo falso, proxy só em 127.0.0.1)
+        run: python -m pytest
+      - name: Vulnerabilidades conhecidas (pip-audit)
+        run: pip-audit -r requirements.txt --require-hashes --disable-pip
