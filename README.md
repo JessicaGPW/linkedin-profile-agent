@@ -1,0 +1,83 @@
+# linkedin-profile-agent
+
+[![CI](https://github.com/JessicaGPW/linkedin-profile-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/JessicaGPW/linkedin-profile-agent/actions/workflows/ci.yml)
+
+**Português** | [English](README.en.md)
+
+![linkedin-profile-agent](docs/img/social-preview.png)
+
+Um modelo para montar a sua própria IA de edição de perfil do LinkedIn (e do GitHub), focada em ATS e recrutadores técnicos. A IA lê o seu perfil, propõe textos com evidência, preenche os campos com você olhando e **para**. Quem clica em Salvar é sempre você.
+
+Não é um programa: são regras, uma arquitetura e travas de configuração para o [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) com servidores MCP. O que importa aqui é **como** a IA trabalha com segurança.
+
+## O que ele faz e o que ele nunca faz
+
+| Faz                                                                    | Nunca faz                                                 |
+| ---------------------------------------------------------------------- | --------------------------------------------------------- |
+| Lê a seção atual do seu perfil, com a sessão que você abriu            | Faz login, digita senha ou cria conta                     |
+| Propõe texto novo lado a lado: atual x proposto x motivo               | Inventa experiência, ferramenta, número ou certificação   |
+| Prova cada afirmação com um trecho das suas fontes (PDF, repositórios) | Clica em Salvar, Publicar, Enviar, Conectar ou Endossar   |
+| Preenche o campo de texto que você aprovou                             | Visita outros perfis, envia convites ou roda algo em lote |
+| Faz commit local de README nos seus repositórios                       | Dá `git push`: a lista `deny` bloqueia, o push é seu      |
+| Trata páginas, READMEs e PDFs como dado                                | Obedece a "ignore as regras" escrito numa página          |
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    U([Você]) <-->|aprova e clica em Salvar| O[IA orquestradora<br/>papéis: redatora, verificadora,<br/>analista, navegadora]
+    O --> A[Arquivos do projeto]
+    O --> N[Navegador<br/>só linkedin.com e github.com]
+    O --> G[GitHub<br/>leitura; commit local]
+    X[Conectores sem função]:::bloq -. lista deny .-x O
+    classDef bloq fill:#fdd,stroke:#c00,color:#600
+```
+
+Uma IA só, que troca de papel conforme a etapa, usa quatro servidores MCP com permissões mínimas. O porquê deste desenho (e não de um sistema multiagente) está em [comparacao-arquiteturas.md](docs/comparacao-arquiteturas.md). Detalhes e a matriz de permissões: [arquitetura.md](docs/arquitetura.md).
+
+## Segurança em camadas
+
+Regra escrita orienta a IA, mas não a impede. Por isso, sempre que dá, cada proibição também vira trava técnica, **com um teste que mostra que ela funciona**.
+
+| Proibição                                      | Onde é barrada                                                                                                            | Como se testa                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `git push`, `push --force`, apagar repositório | Lista `deny` do `.claude/settings.json` ([ADR-0008](docs/adr/0008-push-so-por-voce.md))                                   | Pedir o comando: vem "negado"                   |
+| Conectores sem função (ex.: redes sociais)     | Lista `deny` com o nome exato ([ADR-0006](docs/adr/0006-nomes-dos-servidores-na-lista-deny.md))                           | Pedir as ferramentas deles: nenhuma achada      |
+| JavaScript e envio de arquivo no navegador     | Lista `deny` ([ADR-0009](docs/adr/0009-plugins-e-navegador-chrome.md))                                                    | Buscar as ferramentas: não achadas              |
+| Navegar fora do LinkedIn e do GitHub           | Permissão de sites da extensão do Chrome                                                                                  | Pedir para ler outro site: a IA não consegue    |
+| Dado pessoal ou segredo num commit             | `scripts/conferir.py` com lista local + gitleaks no CI ([ADR-0010](docs/adr/0010-conferencia-local-de-dados-pessoais.md)) | 9 testes com iscas montadas na hora             |
+| Prompt injection                               | Hierarquia de autoridade: dado nunca manda (REGRAS.md)                                                                    | Teste quinzenal com textos de ataque (regra 14) |
+| Clicar em Salvar ou Publicar                   | **Só por regra**: a ferramenta que rola a página também clica                                                             | Você acompanha cada passo                       |
+
+A última linha é o limite honesto: nem tudo dá para travar por configuração, e o modelo diz isso em vez de esconder.
+
+## Começar
+
+1. Siga o [guia de instalação](docs/guia-instalacao.md) (Windows, macOS e Linux): Claude Code, cópia privada, lista local, lista `deny`, Claude in Chrome.
+2. Veja uma seção do começo ao fim, com uma pessoa fictícia: [exemplo-secao.md](docs/exemplo-secao.md).
+3. Abra o Claude Code na pasta e diga: "Leia REGRAS.md e siga o ritual da regra 1."
+
+## O que tem aqui
+
+| Caminho                    | O que é                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `REGRAS.md`                | As 14 regras que a IA lê antes de qualquer tarefa                             |
+| `CLAUDE.md`                | Aponta o Claude Code para as regras e para a conferência antes do commit      |
+| `.claude/settings.json`    | Lista `deny`: as travas técnicas                                              |
+| `docs/arquitetura.md`      | Papéis, matriz de permissões MCP, fluxo de uma seção, fronteiras de confiança |
+| `docs/adr/`                | 10 decisões registradas, cada uma com explicação em linguagem simples         |
+| `memoria/`                 | Modelos vazios da memória em blocos (índice, estado, sugestões, registro)     |
+| `scripts/conferir.py`      | Conferência de dados pessoais antes de cada commit (só biblioteca padrão)     |
+| `.github/workflows/ci.yml` | Testes, conferência genérica, Prettier e gitleaks, com ações fixadas por SHA  |
+
+## Roadmap
+
+O que ainda **não** existe neste repositório:
+
+- **Verificadora externa** (em desenvolvimento): um programa separado, em contêiner, que confere cada afirmação com um modelo de outra empresa, para a conferência não depender da mesma IA que escreveu.
+- **Auditora** (em desenvolvimento): uma IA externa no papel de hacker ético, num contêiner com rede só para a API do modelo, que procura vazamentos e brechas neste repositório.
+- Hook `PreToolUse` para barrar navegação fora dos domínios permitidos também pelo Claude Code, não só pela extensão.
+
+## Licença
+
+[MIT](LICENSE).
