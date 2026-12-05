@@ -8,6 +8,8 @@
 
 A template for building your own AI that edits your LinkedIn (and GitHub) profile, tuned for ATS and technical recruiters. The AI reads your profile, proposes text backed by evidence, fills in the fields while you watch, and **stops**. You always click Save.
 
+Built by [Jessica Baptista](https://www.linkedin.com/in/baptistajessica).
+
 It is not an app: it is a set of rules, an architecture and configuration locks for [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) with MCP servers. The point is **how** the AI works safely.
 
 > The rules, docs and ADRs are in Portuguese. This page summarizes them in English.

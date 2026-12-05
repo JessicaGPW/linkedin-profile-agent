@@ -8,6 +8,8 @@
 
 Um modelo para montar a sua própria IA de edição de perfil do LinkedIn (e do GitHub), focada em ATS e recrutadores técnicos. A IA lê o seu perfil, propõe textos com evidência, preenche os campos com você olhando e **para**. Quem clica em Salvar é sempre você.
 
+Feito por [Jessica Baptista](https://www.linkedin.com/in/baptistajessica).
+
 Não é um programa: são regras, uma arquitetura e travas de configuração para o [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) com servidores MCP. O que importa aqui é **como** a IA trabalha com segurança.
 
 ## O que ele faz e o que ele nunca faz
