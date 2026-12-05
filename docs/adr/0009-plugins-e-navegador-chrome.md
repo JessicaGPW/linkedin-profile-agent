@@ -1,6 +1,6 @@
 # ADR-0009: Desligar plugins sem função e limitar o Claude in Chrome
 
-- **Status:** Aceito
+- **Status:** Aceito. Complementado em 2026-12-05 (seção "Complemento")
 - **Data:** 2026-12-01
 - **Decidido por:** quem mantém este modelo
 - **Regras relacionadas:** REGRAS.md, regras 2, 5, 13 e 14; complementa os ADRs 0003, 0004 e 0005
@@ -51,6 +51,18 @@ No teste do projeto de origem, todos passaram: os plugins sincronizados aparecer
 
 - A matriz tem a linha do Claude in Chrome e a linha "plugins sincronizados sem função".
 - Menos ferramentas carregadas, menos tokens (regra 5) e projeto mais limpo (regra 13).
+
+## Complemento (2026-12-05)
+
+Uma revisão de segurança achou ferramentas que surgiram depois desta decisão. Elas também entram na lista `deny`:
+
+| Ferramenta                                                                                      | Por que é negada                                                                                                                      |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `mcp__claude-in-chrome__browser_batch`                                                          | Roda várias ações do navegador numa chamada; não está provado que a `deny` vale dentro do lote. Cada ação continua disponível sozinha |
+| `mcp__claude-in-chrome__switch_browser` e `select_browser`                                      | Trocam para outro Chrome conectado à conta, que pode não ter o limite de sites desta decisão                                          |
+| `mcp__claude_ai_Claude_Docs__delete`, `mcp__claude-artifacts__delete_artifact` e `delete_asset` | Apagam documentos e artefatos; a regra 2 bloqueia ferramentas que apagam                                                              |
+
+Teste: numa sessão nova do Claude Code, buscar essas ferramentas. O certo é não aparecer nenhuma.
 
 ## Explicação em linguagem simples
 
