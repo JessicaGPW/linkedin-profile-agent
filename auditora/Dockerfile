@@ -10,4 +10,4 @@ RUN pip install --require-hashes -r requirements.txt
 COPY src ./src
 USER auditora
 ENTRYPOINT ["python", "-m", "auditora"]
-CMD ["--help"]
+# Sem CMD: "docker compose run auditora" audita; use --simular para só estimar (docs/auditora.md).
