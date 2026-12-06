@@ -85,7 +85,7 @@ Dica de quem mantém o modelo: deixe `linkedin.com` fora das permissões da exte
 | `CLAUDE.md`                | Aponta o Claude Code para as regras e para a conferência antes do commit                                  |
 | `.claude/settings.json`    | Lista `deny`: as travas técnicas                                                                          |
 | `docs/arquitetura.md`      | Papéis, matriz de permissões MCP, fluxo de uma seção, fronteiras de confiança                             |
-| `docs/adr/`                | 13 decisões registradas, cada uma com explicação em linguagem simples                                     |
+| `docs/adr/`                | 14 decisões registradas, cada uma com explicação em linguagem simples                                     |
 | `verificadora/`            | Verificadora externa: grafo do LangGraph, 85 testes sem rede, Dockerfile                                  |
 | `compose.yaml`             | Verificadora e PostgreSQL no Docker, só leitura e sem root                                                |
 | `docs/verificadora.md`     | Como preparar, conferir um texto, ler o relatório e desligar                                              |

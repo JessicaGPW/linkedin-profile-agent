@@ -87,7 +87,7 @@ Tip from the maintainer: keep `linkedin.com` out of the Chrome extension's site 
 | `CLAUDE.md`                | Points Claude Code to the rules and to the pre-commit check                                    |
 | `.claude/settings.json`    | Deny list: the technical locks                                                                 |
 | `docs/arquitetura.md`      | Roles, MCP permission matrix, section flow, trust boundaries                                   |
-| `docs/adr/`                | 13 recorded decisions, each with a plain-language explanation                                  |
+| `docs/adr/`                | 14 recorded decisions, each with a plain-language explanation                                  |
 | `verificadora/`            | External verifier: LangGraph graph, 85 offline tests, Dockerfile                               |
 | `compose.yaml`             | Verifier and PostgreSQL in Docker, read-only and non-root                                      |
 | `docs/verificadora.md`     | How to set up, check a text, read the report and shut it down                                  |
