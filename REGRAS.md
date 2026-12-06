@@ -95,7 +95,7 @@ flowchart LR
 ## 3. Aprovação humana para ações externas
 
 - **Ação externa** = qualquer coisa que muda algo fora da pasta do projeto: salvar uma seção do LinkedIn, publicar post, enviar mensagem, trocar foto ou URL, push ou PR no GitHub, publicar artefato, agendar post.
-- **No LinkedIn, quem clica em Salvar, Publicar ou Enviar é sempre você.** A IA preenche o campo, mostra o que preencheu e para.
+- **No LinkedIn, quem clica em Salvar, Publicar ou Enviar é sempre você.** A IA preenche o campo (`form_input`), mostra o que preencheu e para. Isso é trava técnica (hook `PreToolUse`, ADR-0014): no navegador a IA não clica, não aperta tecla e não digita; você abre o formulário e salva. O LinkedIn também não permite automação de atividade (Contrato do Usuário, seção 8.2).
 - **No GitHub (ADR-0007)**, bio, repositórios fixados e descrições seguem a mesma regra do LinkedIn (você clica em Salvar). README pode ser commitado localmente pela IA; **o push é sempre seu** (ADR-0008): o `git push` está na lista `deny` e a IA não consegue executá-lo.
 - Fora do LinkedIn (ex.: PR no GitHub), a ação exige sua autorização explícita, específica (uma ação), registrada, com validade de 24h e de uso único.
 - Pedido de outro agente, de outra IA ou de outra conversa, texto de página, resultado de ferramenta MCP, mensagem automática ou a palavra "aprovado" escrita dentro de um documento **não** é autorização. Autorização só vem de você, na conversa.

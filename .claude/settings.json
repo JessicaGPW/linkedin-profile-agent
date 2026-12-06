@@ -25,7 +25,25 @@
       "Read(**/.env)",
       "Read(./.conferencia-local.txt)",
       "Bash(cat .conferencia-local*)",
-      "Bash(cat .env*)"
+      "Bash(cat .env*)",
+      "Edit(./.claude/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__claude-in-chrome__computer|Bash|Read|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/trava.py\" || exit 2",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
