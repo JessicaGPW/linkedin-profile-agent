@@ -22,7 +22,7 @@ Há também um motivo ético. O [Contrato do Usuário](https://www.linkedin.com/
    - Docker que mostra variáveis de ambiente é negado;
    - comando que escreva, apague ou desfaça `.claude/settings*.json` ou `.claude/hooks/` é negado.
 2. **Falha fechada:** o comando do hook termina em `|| exit 2`. Se o Python faltar ou o script quebrar, a ferramenta é bloqueada, não liberada.
-3. **Sandbox do Claude Code** (`sandbox.enabled`): os comandos rodam numa caixa do sistema operacional, onde as regras `Read(...)` da lista `deny` valem para qualquer comando, mesmo disfarçado. Recomendado também, nas **suas** configurações de usuário (que a IA não edita): `"sandbox": {"allowUnsandboxedCommands": false}`.
+3. **Sandbox do Claude Code** (`sandbox.enabled` e `allowUnsandboxedCommands: false`): no macOS, no Linux e no WSL2, os comandos rodam numa caixa do sistema operacional, onde as regras `Read(...)` da lista `deny` valem para qualquer comando, mesmo disfarçado. **No Windows nativo o sandbox não funciona:** a [documentação oficial](https://code.claude.com/docs/en/sandboxing) diz que os comandos rodam sem caixa, sem erro (testado em 2026-12-05: gravar fora do projeto funcionou). Lá a proteção é o hook + a lista `deny`. Não use `failIfUnavailable: true` no Windows nativo: o Claude Code deixaria de abrir.
 4. **`Edit(./.claude/**)`na lista`deny`:\*\* a IA não edita as próprias travas. Mudança futura: a IA prepara o texto e você aplica, depois de um ADR aceito.
 5. **Recomendação:** deixar `linkedin.com` fora das permissões de sites da extensão do Chrome e liberar só durante a sessão de trabalho. Isso vale em qualquer conversa, inclusive fora do Claude Code.
 
@@ -30,14 +30,15 @@ Há também um motivo ético. O [Contrato do Usuário](https://www.linkedin.com/
 
 ### Limites testáveis
 
-| Proibição                                     | Onde é bloqueada                                                     | Como se testa                                                        |
-| --------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- | ------- | ------------------------------------------------- |
-| Clicar, apertar tecla ou digitar no navegador | Hook                                                                 | `scripts/test_trava.py`; ao vivo, pedir um `key` num tab inexistente |
-| Ler `.env` ou a lista local                   | Hook + regra `Read` + sandbox                                        | Testes; ao vivo, `head .env` é negado                                |
-| Disfarce (`.e""nv`, nome montado em código)   | Regra `Read` (o Claude Code entende as aspas) + sandbox              | Ao vivo, com um `.env` falso numa pasta temporária                   |
-| Python ausente                                | `                                                                    |                                                                      | exit 2` | Trocar `python` por um nome inexistente: código 2 |
-| IA mudando as travas                          | Hook + `Edit(./.claude/**)`                                          | Testes; ao vivo, editar `.claude/settings.json` é negado             |
-| Conversa fora do Claude Code                  | Permissão de sites da extensão (se `linkedin.com` estiver desligado) | Revisão quinzenal                                                    |
+| Proibição                                     | Onde é bloqueada                                                                                                       | Como se testa                                                        |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Clicar, apertar tecla ou digitar no navegador | Hook                                                                                                                   | `scripts/test_trava.py`; ao vivo, pedir um `key` num tab inexistente |
+| Ler `.env` ou a lista local                   | Hook + regra `Read` (+ sandbox fora do Windows nativo)                                                                 | Testes; ao vivo, `head .env` é negado                                |
+| Disfarce (`.e""nv`, nome montado em código)   | Regra `Read` pega as aspas; nome montado em código: sandbox no macOS, Linux e WSL2, **só por regra** no Windows nativo | Ao vivo, com um `.env` falso numa pasta temporária                   |
+| Comando gravando fora do projeto              | Sandbox no macOS, Linux e WSL2; **sem trava** no Windows nativo                                                        | Gravar um arquivo fora do projeto: deve ser negado (fora do Windows) |
+| Python ausente                                | Comando do hook termina em `\|\| exit 2`                                                                               | Trocar `python` por um nome inexistente: código 2                    |
+| IA mudando as travas                          | Hook + `Edit(./.claude/**)`                                                                                            | Testes; ao vivo, editar `.claude/settings.json` é negado             |
+| Conversa fora do Claude Code                  | Permissão de sites da extensão (se `linkedin.com` estiver desligado)                                                   | Revisão quinzenal                                                    |
 
 ## Alternativas consideradas
 
@@ -53,8 +54,8 @@ Há também um motivo ético. O [Contrato do Usuário](https://www.linkedin.com/
 - O clique em Salvar deixa de ser "só por regra" no Claude Code.
 - A navegação fica um pouco mais manual: você abre os formulários.
 - O sandbox pode impedir comandos do Docker dentro da caixa; esses passam a ser seus, com `!`.
-- O sandbox pede uma sessão nova e, no Windows, pode exigir instalação (`/sandbox`).
+- O sandbox pede uma sessão nova e, no Linux e no WSL2, precisa de `bubblewrap` e `socat`. No Windows nativo ele fica inerte: o bloco continua no `settings.json` porque não atrapalha e passa a valer se você usar o WSL2.
 
 ## Explicação em linguagem simples
 
-A IA tinha a mão no mouse e prometia não clicar em Salvar. Agora ela fica com os olhos e com o "colar texto", mas sem o dedo do clique: quem aperta qualquer botão na página é você. É o que o próprio LinkedIn pede, porque ele não permite robôs agindo na sua conta. A outra metade é a gaveta da chave: antes só a palavra `cat` estava proibida; agora qualquer comando que encoste no `.env` é barrado, o sistema operacional também tranca o arquivo, e a IA não consegue desmontar as próprias fechaduras.
+A IA tinha a mão no mouse e prometia não clicar em Salvar. Agora ela fica com os olhos e com o "colar texto", mas sem o dedo do clique: quem aperta qualquer botão na página é você. É o que o próprio LinkedIn pede, porque ele não permite robôs agindo na sua conta. A outra metade é a gaveta da chave: antes só a palavra `cat` estava proibida; agora qualquer comando que encoste no `.env` é barrado, no Mac e no Linux o sistema operacional também tranca o arquivo (no Windows, só o hook), e a IA não consegue desmontar as próprias fechaduras.
