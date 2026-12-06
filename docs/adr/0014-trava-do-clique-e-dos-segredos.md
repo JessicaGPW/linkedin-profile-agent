@@ -23,7 +23,7 @@ Há também um motivo ético. O [Contrato do Usuário](https://www.linkedin.com/
    - comando que escreva, apague ou desfaça `.claude/settings*.json` ou `.claude/hooks/` é negado.
 2. **Falha fechada:** o comando do hook termina em `|| exit 2`. Se o Python faltar ou o script quebrar, a ferramenta é bloqueada, não liberada.
 3. **Sandbox do Claude Code** (`sandbox.enabled` e `allowUnsandboxedCommands: false`): no macOS, no Linux e no WSL2, os comandos rodam numa caixa do sistema operacional, onde as regras `Read(...)` da lista `deny` valem para qualquer comando, mesmo disfarçado. **No Windows nativo o sandbox não funciona:** a [documentação oficial](https://code.claude.com/docs/en/sandboxing) diz que os comandos rodam sem caixa, sem erro (testado em 2026-12-05: gravar fora do projeto funcionou). Lá a proteção é o hook + a lista `deny`. Não use `failIfUnavailable: true` no Windows nativo: o Claude Code deixaria de abrir.
-4. **`Edit(./.claude/**)`na lista`deny`:\*\* a IA não edita as próprias travas. Mudança futura: a IA prepara o texto e você aplica, depois de um ADR aceito.
+4. Lista `deny` com `Edit(./.claude/**)`: a IA não edita as próprias travas. Mudança futura: a IA prepara o texto e você aplica, depois de um ADR aceito.
 5. **Recomendação:** deixar `linkedin.com` fora das permissões de sites da extensão do Chrome e liberar só durante a sessão de trabalho. Isso vale em qualquer conversa, inclusive fora do Claude Code.
 
 **Como o trabalho fica:** você abre o formulário de edição; a IA lê, rola e preenche o campo; você revisa e clica em Salvar. Comando que precise do `.env` (como a Auditora com `--env-file`) é você quem roda, com `!` no prompt.
