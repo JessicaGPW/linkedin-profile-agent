@@ -72,7 +72,13 @@ jobs:
       - name: Testes (sem rede, modelo falso)
         run: python -m pytest
       - name: Vulnerabilidades conhecidas (pip-audit)
-        run: pip-audit -r requirements.txt --require-hashes --disable-pip
+        # Exceção com prazo: os 4 alertas do orjson 3.13.0 (via langchain-core) ainda não têm
+        # versão corrigida (2026-12-16). Risco aceito: a imagem roda sob demanda, sem root,
+        # só leitura e com saída restrita. Tirar as exceções assim que sair a correção.
+        run: >-
+          pip-audit -r requirements.txt --require-hashes --disable-pip
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
 
   auditora:
     # Auditora externa (ADR-0013): sem rede para o modelo, sem chave; o modelo é falso nos testes
